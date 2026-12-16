@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tehreek App Download</title>
+<meta http-equiv="refresh" content="3;url=https://jilanapps.github.io/jilan-store/ittiba-e-sunnat/ittiba-e-sunnat.apk">
+<style>body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;text-align:center;padding:48px 20px}a{color:#f5a623;font-size:20px}</style>
+</head>
+<body>
+<p>Tehreek app download ho rahi hai...</p>
+<p><a id="dl" href="https://jilanapps.github.io/jilan-store/ittiba-e-sunnat/ittiba-e-sunnat.apk">Download na ho to yahan tap karein</a></p>
+<script>
+(function(){
+  var fallback='https://jilanapps.github.io/jilan-store/ittiba-e-sunnat/ittiba-e-sunnat.apk';
+  fetch('../version.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      var u=(d&&d.url)?d.url:fallback;
+      u+=(u.indexOf('?')<0?'?':'&')+'v='+((d&&d.apkVersionCode)||Date.now());
+      document.getElementById('dl').href=u;
+      location.replace(u);
+    })
+    .catch(function(){ location.replace(fallback); });
+})();
+</script>
+</body>
+</html>
