@@ -1698,5 +1698,127 @@ var BK_URL=(location.protocol==='file:'?'https://tehreek.jilanapps.com/books/boo
 fetch(BK_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){if(j&&j['harf-harf-taseer']){BK_INDEX=j;bkRender();}}).catch(function(){});
 })();</script>
 
+
+<!-- tehreek-lightbox-20261229: har tasveer click se bari khule -->
+<style id="tlb-style">
+#tlb{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;padding-top:calc(14px + env(safe-area-inset-top));background:rgba(10,10,10,.96)}
+#tlb.open{display:flex}
+#tlb img{max-width:calc(100vw - 28px);max-height:76dvh;object-fit:contain;border:3px solid #d4af37;border-radius:12px;background:#111}
+#tlb .tlb-cap{color:#fff;text-align:center;max-width:680px;line-height:1.8;font-size:1rem}
+#tlb .tlb-count{color:#fff;font-weight:700;background:rgba(255,255,255,.12);border:1px solid #d4af37;border-radius:999px;padding:2px 16px}
+#tlb button{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #d4af37;background:rgba(20,20,20,.9);color:#fff;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}
+#tlb .tlb-x{top:calc(12px + env(safe-area-inset-top));right:12px;width:48px;height:48px;font-size:22px}
+#tlb .tlb-nav{top:50%;transform:translateY(-50%);width:54px;height:54px;font-size:32px;line-height:1}
+#tlb .tlb-prev{left:10px}
+#tlb .tlb-next{right:10px}
+#tlb.single .tlb-nav,#tlb.single .tlb-count{display:none}
+img.tlb-on{cursor:zoom-in}
+</style>
+<div id="tlb" dir="ltr" role="dialog" aria-modal="true" aria-label="تصویر">
+<button type="button" class="tlb-x" aria-label="بند کریں">✕</button>
+<button type="button" class="tlb-nav tlb-prev" aria-label="پچھلی تصویر">‹</button>
+<button type="button" class="tlb-nav tlb-next" aria-label="اگلی تصویر">›</button>
+<img alt="">
+<div class="tlb-count" dir="ltr">1/1</div>
+<div class="tlb-cap" dir="auto"></div>
+</div>
+<script>
+(function(){
+var lb=document.getElementById('tlb'); if(!lb) return;
+var li=lb.querySelector('img'), cap=lb.querySelector('.tlb-cap'), cnt=lb.querySelector('.tlb-count');
+var list=[], idx=0;
+function eligible(im){
+  if(!im||im.tagName!=='IMG') return false;
+  var src=im.getAttribute('src')||'';
+  if(!src) return false;
+  if(/(^|\/)logo\.png$/.test(src)) return false;
+  if(im.closest('#tlb')||im.closest('#gLb')) return false;
+  if(im.closest('.site-header')||im.closest('.drawer')||im.closest('nav')) return false;
+  var a=im.closest('a[href]');
+  if(a && !a.closest('.gl-it')) return false;
+  return true;
+}
+function captionOf(im){
+  var b=im.closest('.gl-it');
+  if(b){var c=b.querySelector('.gl-cap'); if(c) return c.innerHTML;}
+  if(im.alt) return im.alt;
+  var n=im;
+  for(var k=0;k<4&&n;k++){
+    var p=n.previousElementSibling;
+    while(p){ if(/^H[1-6]$/.test(p.tagName)) return p.textContent.trim(); p=p.previousElementSibling; }
+    n=n.parentElement;
+  }
+  return '';
+}
+function mark(){ document.querySelectorAll('img').forEach(function(im){ if(eligible(im)) im.classList.add('tlb-on'); }); }
+mark();
+new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
+function show(i){
+  if(!list.length) return;
+  idx=(i+list.length)%list.length;
+  li.src=list[idx].src;
+  cap.innerHTML=list[idx].caption||'';
+  cnt.textContent=(idx+1)+'/'+list.length;
+  lb.classList.toggle('single',list.length<2);
+}
+function open(items,i){
+  list=items; show(i||0);
+  lb.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function close(){
+  lb.classList.remove('open');
+  li.removeAttribute('src'); list=[];
+  document.body.style.overflow='';
+}
+document.addEventListener('click',function(e){
+  if(lb.classList.contains('open')){
+    if(e.target.closest('.tlb-next')){show(idx+1);return;}
+    if(e.target.closest('.tlb-prev')){show(idx-1);return;}
+    if(e.target===lb||e.target.closest('.tlb-x')){close();return;}
+    return;
+  }
+  var im=e.target.closest('img');
+  if(!eligible(im)) return;
+  e.preventDefault(); e.stopPropagation();
+  var src=im.getAttribute('src');
+  if(/dr-asif-huzoor\.jpg$/.test(src)){
+    var c=captionOf(im);
+    open([{src:'people/dr-asif-huzoor.jpg',caption:c},
+          {src:'people/dr-asif-huzoor-2.jpg',caption:c},
+          {src:'people/dr-asif-huzoor-3.jpg',caption:c}],0);
+    return;
+  }
+  var scope=im.closest('.panel')||document.body;
+  var seen={}, items=[], at=0;
+  scope.querySelectorAll('img').forEach(function(x){
+    if(!eligible(x)) return;
+    var s2=x.getAttribute('src');
+    if(seen[s2]) return;
+    seen[s2]=1;
+    if(s2===src) at=items.length;
+    items.push({src:s2,caption:captionOf(x)});
+  });
+  if(!items.length) items=[{src:src,caption:captionOf(im)}];
+  open(items,at);
+},true);
+document.addEventListener('keydown',function(e){
+  if(!lb.classList.contains('open')) return;
+  if(e.key==='Escape') close();
+  else if(e.key==='ArrowRight') show(idx+1);
+  else if(e.key==='ArrowLeft') show(idx-1);
+});
+var tx=null,ty=null;
+lb.addEventListener('touchstart',function(e){tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY;},{passive:true});
+lb.addEventListener('touchend',function(e){
+  if(tx===null) return;
+  var dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  tx=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){ if(dx<0) show(idx+1); else show(idx-1); }
+},{passive:true});
+window.addEventListener('hashchange',function(){ if(lb.classList.contains('open')) close(); });
+})();
+</script>
+
 </body>
 </html>
